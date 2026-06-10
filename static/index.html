@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GitLab Registry Pull Diagnostics</title>
+    <link rel="stylesheet" href="/static/app.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <h1>GitLab Registry Pull Diagnostics</h1>
+          <p>Collect image pull, DNS, route, latency, jitter, packet loss, and connectivity artifacts.</p>
+        </div>
+        <button id="refresh-preflight" class="secondary" type="button">Recheck tools</button>
+      </header>
+
+      <section id="preflight" class="panel">
+        <div class="section-title">
+          <h2>Preflight</h2>
+          <span id="mtr-badge" class="badge muted">checking</span>
+        </div>
+        <div id="preflight-details" class="grid two"></div>
+        <div id="mtr-block" class="callout hidden">
+          <strong>mtr is required before tests can run.</strong>
+          <p id="mtr-shell">Install it, make sure it is available in PATH, then click Recheck tools.</p>
+          <pre><code id="mtr-commands"></code></pre>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-title">
+          <h2>Test input</h2>
+          <span class="badge">required fields</span>
+        </div>
+        <form id="run-form">
+          <div class="grid two">
+            <label>
+              IMAGE
+              <input id="image" name="image" required placeholder="registry.gitlab.com/group/project/image:tag" />
+            </label>
+            <label>
+              REGISTRY_HOST
+              <input id="registry_host" name="registry_host" required placeholder="registry.gitlab.com" value="registry.gitlab.com" />
+            </label>
+            <label>
+              GitLab web host
+              <input id="gitlab_host" name="gitlab_host" required placeholder="gitlab.com" value="gitlab.com" />
+            </label>
+            <label>
+              Tested username
+              <input id="tested_username" name="tested_username" required placeholder="constcoder" />
+            </label>
+            <label>
+              Network profile
+              <select id="network_profile" name="network_profile" required>
+                <option value="vpn">VPN</option>
+                <option value="office">Office</option>
+                <option value="home">Home</option>
+                <option value="isp">ISP</option>
+              </select>
+            </label>
+            <label>
+              Runtime
+              <select id="runtime" name="runtime" required>
+                <option value="docker">Docker</option>
+                <option value="podman">Podman</option>
+                <option value="containerd">containerd</option>
+              </select>
+            </label>
+          </div>
+
+          <details class="advanced">
+            <summary>Advanced collection settings</summary>
+            <div class="grid four">
+              <label>
+                Ping count
+                <input id="ping_count" name="ping_count" type="number" min="5" max="500" value="100" />
+              </label>
+              <label>
+                MTR count
+                <input id="mtr_count" name="mtr_count" type="number" min="5" max="500" value="100" />
+              </label>
+              <label>
+                Curl repeats
+                <input id="curl_repeats" name="curl_repeats" type="number" min="1" max="50" value="5" />
+              </label>
+              <label>
+                Pull timeout, sec
+                <input id="pull_timeout_seconds" name="pull_timeout_seconds" type="number" min="30" max="7200" value="900" />
+              </label>
+            </div>
+          </details>
+
+          <label>
+            Notes
+            <textarea id="notes" name="notes" rows="4" placeholder="VPN name, office location, ISP, exact user report, proxy/firewall context, timestamps from Jira"></textarea>
+          </label>
+
+          <div class="actions">
+            <button id="start-run" type="submit">Start diagnostics</button>
+            <span id="form-message" class="message"></span>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="section-title">
+          <h2>Manual commands</h2>
+          <button id="copy-command-preview" class="secondary" type="button">Copy commands</button>
+        </div>
+        <div id="command-preview-message" class="message"></div>
+        <pre id="command-preview" class="command-preview"></pre>
+      </section>
+
+      <section id="run-panel" class="panel hidden">
+        <div class="section-title">
+          <h2>Current run</h2>
+          <span id="run-status" class="badge muted">idle</span>
+        </div>
+        <div id="run-meta" class="meta"></div>
+        <div id="run-links" class="links"></div>
+        <h3>Command results</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Step</th>
+                <th>Exit</th>
+                <th>Duration</th>
+                <th>Log</th>
+              </tr>
+            </thead>
+            <tbody id="commands-body"></tbody>
+          </table>
+        </div>
+        <h3>Runtime output tail</h3>
+        <pre id="tail" class="tail"></pre>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
