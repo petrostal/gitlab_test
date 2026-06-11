@@ -626,20 +626,6 @@ def write_summary(run: Dict[str, Any], run_dir: Path) -> Path:
             f"| {command.get('label')} | {exit_code} | {duration} | `{command.get('filename')}` |"
         )
 
-    lines.extend(["", "## Initial interpretation checklist", ""])
-    if failures:
-        lines.append("- One or more diagnostic commands returned non-zero or timed out. Review their logs first.")
-    else:
-        lines.append("- No command failure was recorded by the collector. Review latency, DNS timing, packet loss, and pull duration in logs.")
-    if skipped:
-        lines.append("- Some commands were skipped because tools were missing. Install missing tools and rerun if those results are needed.")
-    lines.extend(
-        [
-            "- `401 Unauthorized` from `https://REGISTRY_HOST/v2/` is expected when unauthenticated and usually means TCP/TLS connectivity works.",
-            "- Compare this summary with a run from an unaffected user on the same network and with a run from the same user on another network.",
-            "- Attach the generated `.tar.gz` archive to Jira together with any proxy, firewall, VPN, or endpoint-security logs for the same UTC timestamps.",
-        ]
-    )
     if params.get("notes"):
         lines.extend(["", "## Operator notes", "", params["notes"]])
 
@@ -685,6 +671,25 @@ def run_diagnostics(run_id: str) -> None:
             ["route", "get", params["registry_host_for_network"]],
             30,
             True,
+        )
+        mtr_path = str(mtr_status["path"])
+        run_command(
+            run_id,
+            run_dir,
+            "MTR registry host",
+            "40-mtr-registry.txt",
+            ["sudo", "-n", mtr_path, "-rwzc", str(params["mtr_count"]), params["registry_host_for_network"]],
+            params["mtr_count"] + 60,
+            False,
+        )
+        run_command(
+            run_id,
+            run_dir,
+            "MTR GitLab host",
+            "41-mtr-gitlab.txt",
+            ["sudo", "-n", mtr_path, "-rwzc", str(params["mtr_count"]), params["gitlab_host_for_network"]],
+            params["mtr_count"] + 60,
+            False,
         )
 
         for label, filename, argv, timeout, allow_missing in runtime_commands(runtime, params["image"])[:2]:
@@ -765,25 +770,6 @@ def run_diagnostics(run_id: str) -> None:
             ["traceroute", params["gitlab_host_for_network"]],
             180,
             True,
-        )
-        mtr_path = str(mtr_status["path"])
-        run_command(
-            run_id,
-            run_dir,
-            "MTR registry host",
-            "40-mtr-registry.txt",
-            [mtr_path, "-rwzc", str(params["mtr_count"]), params["registry_host_for_network"]],
-            params["mtr_count"] + 60,
-            False,
-        )
-        run_command(
-            run_id,
-            run_dir,
-            "MTR GitLab host",
-            "41-mtr-gitlab.txt",
-            [mtr_path, "-rwzc", str(params["mtr_count"]), params["gitlab_host_for_network"]],
-            params["mtr_count"] + 60,
-            False,
         )
         run_command(
             run_id,

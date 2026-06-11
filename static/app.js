@@ -144,6 +144,8 @@ function buildCommandPreview() {
     logged('ifconfig', '04-ifconfig.txt'),
     logged('netstat -rn', '05-netstat-rn.txt'),
     logged('route get "$REGISTRY_NET_HOST"', '06-route-registry.txt'),
+    logged('sudo -n mtr -rwzc "$MTR_COUNT" "$REGISTRY_NET_HOST"', '40-mtr-registry.txt'),
+    logged('sudo -n mtr -rwzc "$MTR_COUNT" "$GITLAB_NET_HOST"', '41-mtr-gitlab.txt'),
     "",
   );
 
@@ -164,8 +166,6 @@ function buildCommandPreview() {
     logged('ping -c "$PING_COUNT" "$GITLAB_NET_HOST"', '21-ping-gitlab.txt'),
     logged('traceroute "$REGISTRY_NET_HOST"', '30-traceroute-registry.txt'),
     logged('traceroute "$GITLAB_NET_HOST"', '31-traceroute-gitlab.txt'),
-    logged('mtr -rwzc "$MTR_COUNT" "$REGISTRY_NET_HOST"', '40-mtr-registry.txt'),
-    logged('mtr -rwzc "$MTR_COUNT" "$GITLAB_NET_HOST"', '41-mtr-gitlab.txt'),
     "",
     logged('curl -vkI --connect-timeout 10 "https://$REGISTRY_HOST/v2/"', '50-curl-registry-v2-head.txt'),
     logged(`curl -o /dev/null -sS --connect-timeout 10 -w 'dns=%{time_namelookup} connect=%{time_connect} tls=%{time_appconnect} firstbyte=%{time_starttransfer} total=%{time_total} code=%{http_code}\\n' "https://$REGISTRY_HOST/v2/"`, '51-curl-registry-v2-timing.txt'),
