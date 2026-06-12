@@ -135,5 +135,3 @@ Compare:
 - traceroute path changes
 - curl DNS/connect/TLS/first-byte/total timing
 - proxy/VPN/firewall logs for the same UTC timestamps
-
-See `docs/TEST_PROCEDURE.md` and `docs/JIRA_ARTIFACTS.md` for the full checklist.
